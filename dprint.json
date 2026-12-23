@@ -10,7 +10,7 @@
   "includes": ["**/*.{json,md,yaml,yml,sh}"],
   "plugins": [
     "npm:@dprint/json@0.25.2",
-    "npm:@dprint/markdown@0.28.2",
+    "npm:@dprint/markdown@0.31.1",
     "npm:dprint-plugin-yaml@0.6.0",
     "npm:@dprint/shfmt@0.2.0"
   ]
