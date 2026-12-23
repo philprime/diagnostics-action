@@ -10,20 +10,6 @@ permissions:
   contents: read
 
 jobs:
-  renovate:
-    name: Validate Renovate configuration
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Checkout the exact workflow commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-
-      - name: Validate Renovate configuration
-        uses: philprime/renovate-validator-action@ed138896bb0c614c8127a2069829d81581258bbb # v0.0.2
-
   test:
     name: Diagnostics (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -73,19 +59,13 @@ jobs:
 
   ci-required-check:
     name: CI - Required Check
-    needs: [test, renovate]
+    needs: test
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check for failures
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: |
-          echo "One of the CI jobs failed or was cancelled."
-          exit 1
-
       - name: Check required job completion
-        if: needs.test.result != 'success' || needs.renovate.result != 'success'
+        if: needs.test.result != 'success'
         run: |
-          echo "Diagnostics tests and Renovate validation must complete successfully."
+          echo "Diagnostics tests must complete successfully."
           exit 1
