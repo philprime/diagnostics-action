@@ -158,6 +158,7 @@ main() {
 
 	printf '::notice::Starting diagnostics\n'
 	collect_system
+	run_diagnostic 'Package Managers' brew --version
 	case "$platform" in
 	Darwin) collect_macos ;;
 	Linux) collect_linux ;;

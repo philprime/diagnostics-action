@@ -9,7 +9,7 @@ trap 'rm -rf "$TEMP_DIR"' EXIT
 mkdir -p "$TEMP_DIR/bin"
 
 # Replace host tools so tests do not invoke Xcode or depend on the host OS.
-for tool in uname date sw_vers xcode-select xcodebuild xcrun sysctl df lscpu free cat automationmodetool DevToolsSecurity csrutil profiles stat id launchctl; do
+for tool in uname date brew sw_vers xcode-select xcodebuild xcrun sysctl df lscpu free cat automationmodetool DevToolsSecurity csrutil profiles stat id launchctl; do
 	cat >"$TEMP_DIR/bin/$tool" <<'STUB'
 #!/bin/bash
 name="${0##*/}"
@@ -74,6 +74,8 @@ if ! run_diagnostics; then
 	exit 1
 fi
 contains 'uname <-a>'
+contains '::group::Package Managers'
+contains 'brew <--version>'
 contains 'lscpu'
 contains 'free <-h>'
 contains 'df <-h>'
@@ -87,6 +89,8 @@ printf 'PASS: Linux diagnostics do not invoke Apple tools\n'
 
 TEST_OS=Darwin
 run_diagnostics
+contains '::group::Package Managers'
+contains 'brew <--version>'
 contains 'sw_vers'
 contains 'xcode-select <-p>'
 contains 'xcodebuild <-version>'
@@ -209,3 +213,11 @@ run_diagnostics
 contains '::warning::Unable to write the job summary'
 contains 'Completed diagnostics'
 printf 'PASS: an unwritable job summary does not fail diagnostics\n'
+
+SUMMARY_PATH="$TEMP_DIR/summary"
+rm "$TEMP_DIR/bin/brew"
+run_diagnostics
+contains 'brew is not available, skipping'
+contains 'df <-h>'
+contains 'Completed diagnostics'
+printf 'PASS: missing Homebrew does not prevent later diagnostics\n'
