@@ -1,6 +1,29 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "datasourceTemplate": "git-tags",
+      "depNameTemplate": "{{{replace 'https://github.com/' '' packageName}}}",
+      "description": "Track pre-commit hook revisions",
+      "managerFilePatterns": ["/(^|/)\\.pre-commit-config\\.yaml$/"],
+      "matchStrings": [
+        "-\\s+repo:\\s*(?<packageName>https://github\\.com/[^\\s]+)\\s+rev:\\s*(?<currentValue>[^\\s]+)"
+      ],
+      "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "datasourceTemplate": "npm",
+      "description": "Track dprint npm plugin versions",
+      "managerFilePatterns": ["/^dprint\\.json$/"],
+      "matchStrings": [
+        "\"npm:(?<depName>(?:@[^/\"\\s]+/)?[^@\"/\\s]+)@(?<currentValue>[^\"\\s]+)\""
+      ],
+      "versioningTemplate": "npm"
+    }
+  ],
   "stopUpdatingLabel": "renovate:disabled",
   "timezone": "Europe/Vienna"
 }
